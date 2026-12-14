@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FP3級 ミニ模試｜資格AI模試 弱点診断</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="mock-banner">これはデザイン確認用のモックです。</div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html" aria-label="資格AI模試 弱点診断 トップへ">
+        <span class="logo-mark">AI</span>
+        <span class="logo-text">資格AI模試<small>弱点診断</small></span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">メニュー</button>
+      <nav class="site-nav" id="site-nav" aria-label="メインメニュー">
+        <ul>
+          <li><a href="index.html#qualifications">資格をさがす</a></li>
+          <li><a href="index.html#how">使い方</a></li>
+          <li><a href="index.html#price">料金</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="index.html">トップ</a></li>
+        <li><a href="index.html#qualifications">お金・金融</a></li>
+        <li aria-current="page">FP3級</li>
+      </ol>
+    </nav>
+
+    <div class="page-head">
+      <span class="badge">入門</span>
+      <h1>FP3級 ミニ模試</h1>
+      <p class="muted">3級ファイナンシャル・プランニング技能検定（学科）の形式で、今の実力をチェックできます。</p>
+    </div>
+
+    <div class="layout-2col">
+      <div class="stack">
+        <section class="card">
+          <h2>このミニ模試でわかること</h2>
+          <div class="plans mt-2">
+            <div>
+              <p class="mb-0"><span class="badge badge-free">無料</span></p>
+              <ul class="feature-list mt-1">
+                <li>正答率</li>
+                <li>合格ラインまであと何点か</li>
+                <li>分野別の到達度（A〜E判定）</li>
+              </ul>
+            </div>
+            <div>
+              <p class="mb-0"><span class="badge badge-paid">有料：AI弱点診断</span></p>
+              <ul class="feature-list mt-1">
+                <li>どの問題を間違えたか</li>
+                <li>選んだ選択肢に合わせた解説</li>
+                <li>間違いの傾向の分析</li>
+                <li>次にやるべき勉強の提案</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>出題される分野</h2>
+          <p class="muted small">本番の学科試験と同じ6分野から、各2問ずつ出題します。</p>
+          <ul class="field-list" id="field-list"></ul>
+        </section>
+
+        <section class="card">
+          <h2>FP3級とは</h2>
+          <table class="info-table">
+            <tr><th>どんな資格？</th><td>家計・保険・投資・税金・不動産・相続など、暮らしのお金の基礎知識を幅広く証明できる国家資格です。</td></tr>
+            <tr><th>出題形式</th><td>○×式と三肢択一式</td></tr>
+            <tr><th>合格基準</th><td>60点満点で36点以上（6割）</td></tr>
+            <tr><th>こんな人に</th><td>お金の知識を身につけたい社会人・学生、金融・保険・不動産業界の人</td></tr>
+          </table>
+          <p class="note mt-1">※ 試験の詳細は、試験実施団体の公式情報をご確認ください。</p>
+        </section>
+      </div>
+
+      <aside class="sticky">
+        <div class="card start-card">
+          <h2>ミニ模試を受ける</h2>
+          <div class="start-facts">
+            <div><strong>12</strong><span>問題数</span></div>
+            <div><strong>20</strong><span>制限時間（分）</span></div>
+            <div><strong>0</strong><span>受験料（円）</span></div>
+          </div>
+          <ul class="checklist">
+            <li>会員登録なしで受験できます</li>
+            <li>途中で前の問題に戻って見直せます</li>
+            <li>制限時間になると自動で送信されます</li>
+          </ul>
+          <a class="btn btn-primary btn-lg btn-block" href="exam.html" id="start-btn">受験を始める</a>
+          <p class="note center mt-1 mb-0">送信後すぐに結果が表示されます</p>
+          <div id="resume" class="hidden">
+            <div class="alert alert-info mt-2 mb-0 small">前回の結果があります。<a href="result.html">前回の結果を見る</a></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <ul>
+        <li><a href="#">運営会社</a></li>
+        <li><a href="#">利用規約</a></li>
+        <li><a href="#">プライバシーポリシー</a></li>
+        <li><a href="#">特定商取引法に基づく表記</a></li>
+        <li><a href="#">お問い合わせ</a></li>
+      </ul>
+      <div>© 資格AI模試 弱点診断</div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    $("#field-list").innerHTML = FIELDS.map((f) => `<li>${escapeHtml(f.name)}</li>`).join("");
+    const prev = Store.get(STORE_KEY);
+    if (prev && prev.finishedAt) $("#resume").classList.remove("hidden");
+    $("#start-btn").addEventListener("click", () => {
+      Store.remove(STORE_KEY);
+    });
+  </script>
+</body>
+</html>
