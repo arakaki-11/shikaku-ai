@@ -147,13 +147,11 @@
 
         $all('#section input[type="radio"]').forEach((el) => el.addEventListener("change", () => {
           const qid = Number(el.dataset.q);
-          const first = state.answers[qid] === undefined;
           state.answers[qid] = Number(el.value);
           save();
           updateCard(qid);
           updateProgress();
           renderSectionEnd();
-          if (first) scrollToNext(qid);
         }));
         $all("#section [data-flag]").forEach((b) => b.addEventListener("click", () => {
           const qid = Number(b.dataset.flag);
@@ -221,17 +219,6 @@
           if (input) input.focus({ preventScroll: true });
         }
       }
-      // 答えたら、同じ分野の次の問題（最後なら分野のまとめ）まで少しスクロール
-      function scrollToNext(qid) {
-        const qs = SECTIONS[state.page].questions;
-        const i = qs.findIndex((q) => q.id === qid);
-        const next = qs.slice(i + 1).find((q) => !isAnswered(q));
-        setTimeout(() => {
-          if (next) scrollToQuestion(next.id, false);
-          else scrollToEl($("#section-end"));
-        }, 350);
-      }
-
       function updateProgress() {
         const n = answeredCount();
         const sec = SECTIONS[state.page];
