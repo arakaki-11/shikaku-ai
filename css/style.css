@@ -347,7 +347,7 @@ p { margin: 0 0 1em; }
 
 /* ---------- 購入画面 ---------- */
 .purchase-summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--border); }
-.price-big { font-size: 32px; font-weight: 700; }
+.price-big { font-size: 32px; font-weight: 700; flex: none; white-space: nowrap; }
 .price-big span { font-size: 14px; color: var(--muted); font-weight: 400; }
 .form-row { margin-bottom: 16px; }
 .form-row label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
