@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>結果：FP3級 ミニ模試｜資格AI模試 弱点診断</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="mock-banner">これはデザイン確認用のモックです。</div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html" aria-label="資格AI模試 弱点診断 トップへ">
+        <span class="logo-mark">AI</span>
+        <span class="logo-text">資格AI模試<small>弱点診断</small></span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">メニュー</button>
+      <nav class="site-nav" id="site-nav" aria-label="メインメニュー">
+        <ul>
+          <li><a href="index.html#qualifications">資格をさがす</a></li>
+          <li><a href="index.html#how">使い方</a></li>
+          <li><a href="index.html#price">料金</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow" style="padding-bottom:56px">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="index.html">トップ</a></li>
+        <li><a href="fp3.html">FP3級</a></li>
+        <li aria-current="page">結果</li>
+      </ol>
+    </nav>
+
+    <!-- 結果がないとき -->
+    <div id="no-result" class="card center mt-3 hidden">
+      <h1 style="font-size:22px">まだ結果がありません</h1>
+      <p class="muted">ミニ模試を受けると、ここに結果が表示されます。</p>
+      <div class="hero-actions" style="justify-content:center">
+        <a class="btn btn-primary" href="fp3.html">ミニ模試を受ける</a>
+        <button type="button" class="btn btn-outline" id="sample-btn">サンプルの結果を見る</button>
+      </div>
+    </div>
+
+    <div id="result" class="stack mt-2 hidden">
+      <!-- 総合結果 -->
+      <section class="card result-hero">
+        <div class="label">ミニ模試の結果</div>
+        <div class="exam-name">FP3級（学科）</div>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">正答率</div>
+            <div class="kpi-value" id="rate">0<span>%</span></div>
+            <div class="kpi-sub" id="rate-sub"></div>
+          </div>
+          <div class="kpi" id="gap-box">
+            <div class="kpi-label" id="gap-label">合格ラインまで</div>
+            <div class="kpi-value" id="gap">0<span>点</span></div>
+            <div class="kpi-sub" id="gap-sub"></div>
+          </div>
+        </div>
+        <div class="scale" aria-hidden="true">
+          <div class="scale-track">
+            <div class="scale-fill" id="scale-fill"></div>
+            <div class="scale-pass" id="scale-pass" data-label="合格ライン 36点"></div>
+          </div>
+          <div class="scale-labels"><span>0点</span><span id="scale-score"></span><span>60点</span></div>
+        </div>
+        <p class="note mt-2 mb-0">※ 点数は本番（60点満点・合格ライン36点）に換算した目安です。</p>
+      </section>
+
+      <!-- 分野別 -->
+      <section class="card">
+        <h2 style="font-size:20px">分野別の到達度</h2>
+        <p class="small muted">A〜Eの5段階で判定しています。</p>
+        <ul class="grade-list" id="grades"></ul>
+        <div class="grade-legend">
+          <span>A：合格圏・十分な実力</span><span>B：合格圏・あと少し</span><span>C：合格ライン付近</span><span>D：要強化</span><span>E：最優先で強化</span>
+        </div>
+      </section>
+
+      <!-- 有料への案内 -->
+      <section class="card locked" id="upsell">
+        <div class="locked-preview" aria-hidden="true">
+          <h2 style="font-size:20px">AI弱点診断</h2>
+          <p>あなたの間違いには、ある共通した傾向があります。とくにある分野では、似た用語どうしの区別があいまいになっているようです。まずは……</p>
+          <div class="answer-grid">
+            <div class="answer-cell ok"><strong>○</strong>問○</div><div class="answer-cell ng"><strong>×</strong>問○</div><div class="answer-cell ok"><strong>○</strong>問○</div><div class="answer-cell ok"><strong>○</strong>問○</div><div class="answer-cell ng"><strong>×</strong>問○</div><div class="answer-cell ok"><strong>○</strong>問○</div>
+          </div>
+          <p class="mt-2">次にやるべきこと：1. ○○○○の数値を整理する　2. ○○○○の類題を解く　3. ……</p>
+        </div>
+        <div class="locked-cover">
+          <div class="lock-icon" aria-hidden="true">🔒</div>
+          <h3>弱点だけを、効率よく克服しませんか？</h3>
+          <ul class="feature-list">
+            <li>どの問題を間違えたか</li>
+            <li>あなたが選んだ選択肢に合わせた解説</li>
+            <li>AIによる「間違いの傾向」の分析</li>
+            <li>弱点分野の類題と、試験日までの勉強の優先順位</li>
+          </ul>
+          <a class="btn btn-primary btn-lg" href="purchase.html" id="upsell-btn">AI弱点診断を見る</a>
+          <p class="small mt-1 mb-0"><strong>1,980円（税込）</strong>・FP3級の買い切り</p>
+          <p class="note mb-0">何度受け直しても追加料金はかかりません。</p>
+        </div>
+      </section>
+
+      <div class="center">
+        <a class="btn btn-outline" href="exam.html" id="retry">もう一度受験する</a>
+        <a class="btn btn-ghost" href="index.html#qualifications">ほかの資格をえらぶ</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <ul>
+        <li><a href="#">運営会社</a></li>
+        <li><a href="#">利用規約</a></li>
+        <li><a href="#">プライバシーポリシー</a></li>
+        <li><a href="#">特定商取引法に基づく表記</a></li>
+        <li><a href="#">お問い合わせ</a></li>
+      </ul>
+      <div>© 資格AI模試 弱点診断</div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const attempt = Store.get(STORE_KEY);
+      $("#sample-btn").addEventListener("click", () => {
+        Store.set(STORE_KEY, makeSampleAttempt());
+        location.reload();
+      });
+      if (!attempt || !attempt.finishedAt) {
+        $("#no-result").classList.remove("hidden");
+        return;
+      }
+      $("#result").classList.remove("hidden");
+
+      const r = scoreAttempt(attempt);
+      $("#rate").innerHTML = `${Math.round(r.rate * 100)}<span>%</span>`;
+      $("#rate-sub").textContent = `${r.total}問中 ${r.correct}問 正解・所要時間 ${formatDuration(attempt.finishedAt - attempt.startedAt)}`;
+
+      if (r.passed) {
+        $("#gap-box").classList.add("is-pass");
+        $("#gap-label").textContent = "本番換算の点数";
+        $("#gap").innerHTML = `${r.score}<span>点</span>`;
+        $("#gap-sub").textContent = "合格ライン（36点）を超えています";
+      } else {
+        $("#gap-box").classList.add("is-gap");
+        $("#gap").innerHTML = `あと${r.gap}<span>点</span>`;
+        $("#gap-sub").textContent = `本番換算 ${r.score}点 / 合格ライン 36点`;
+      }
+
+      $("#scale-fill").style.width = `${(r.score / EXAM.fullScore) * 100}%`;
+      $("#scale-pass").style.left = `${(EXAM.passScore / EXAM.fullScore) * 100}%`;
+      $("#scale-score").textContent = `あなた：${r.score}点`;
+
+      // 分野別（どの問題を間違えたかは表示しない）
+      $("#grades").innerHTML = r.byField.map((f) => `
+        <li class="grade-row">
+          <span class="grade-name">${escapeHtml(f.name)}<small>${GRADE_LABEL[f.grade]}</small></span>
+          <span class="grade-bar"><span class="gb-${f.grade}" style="width:${Math.max(4, f.rate * 100)}%"></span></span>
+          <span class="grade g-${f.grade}" aria-label="判定${f.grade}">${f.grade}</span>
+        </li>`).join("");
+
+      if (Store.get(PAID_KEY)) {
+        $("#upsell-btn").textContent = "AI弱点診断を見る（購入済み）";
+        $("#upsell-btn").href = "report.html";
+      }
+      $("#retry").addEventListener("click", () => Store.remove(STORE_KEY));
+    })();
+  </script>
+</body>
+</html>

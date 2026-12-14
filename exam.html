@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>受験中：FP3級 ミニ模試｜資格AI模試 弱点診断</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="exam-body">
+  <header class="exam-header">
+    <div class="container">
+      <div class="exam-title">FP3級 ミニ模試<small>資格AI模試 弱点診断</small></div>
+      <div class="timer" id="timer" role="timer" aria-label="残り時間">残り <span id="timer-text">20:00</span></div>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="container container-narrow">
+      <div class="progress-info">
+        <span id="progress-text">問1 / 12</span>
+        <span id="answered-text">回答済み 0問</span>
+      </div>
+      <div class="progress" aria-hidden="true"><div class="progress-bar" id="progress-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <main class="exam-main">
+    <div class="container container-narrow">
+      <div class="card question-card" id="question" aria-live="polite"></div>
+      <div class="center mt-3">
+        <button type="button" class="btn btn-ghost" id="open-list">問題一覧を見る</button>
+        <a class="btn btn-ghost" href="fp3.html" id="quit">受験をやめる</a>
+      </div>
+    </div>
+  </main>
+
+  <nav class="exam-footer" aria-label="問題の移動">
+    <div class="container container-narrow">
+      <div><button type="button" class="btn btn-outline" id="prev">← 前へ</button></div>
+      <div></div>
+      <div class="next-area">
+        <button type="button" class="btn btn-primary" id="next">次へ →</button>
+        <button type="button" class="btn btn-primary hidden" id="finish">解答を送信</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 問題一覧 -->
+  <div class="overlay" id="list-overlay" role="dialog" aria-modal="true" aria-labelledby="list-title">
+    <div class="sheet">
+      <h2 id="list-title">問題一覧</h2>
+      <p class="small muted mt-0">番号をえらぶと、その問題に移動します。</p>
+      <div class="qnav-grid" id="qnav"></div>
+      <div class="legend"><span><i class="l-ans"></i>回答済み</span><span><i></i>未回答</span><span><i class="l-flag"></i>あとで見直す</span></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" data-close>閉じる</button>
+        <button type="button" class="btn btn-primary" id="list-finish">解答を送信する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 送信確認 -->
+  <div class="overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="sheet">
+      <h2 id="confirm-title">解答を送信しますか？</h2>
+      <div id="confirm-body"></div>
+      <p class="small muted">送信すると解答は変更できません。</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" data-close>問題に戻る</button>
+        <button type="button" class="btn btn-primary" id="confirm-submit">送信して結果を見る</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const total = QUESTIONS.length;
+      let state = Store.get(STORE_KEY);
+      if (!state || state.finishedAt) {
+        state = { answers: {}, flagged: [], startedAt: Date.now(), current: 0 };
+      }
+      const save = () => Store.set(STORE_KEY, state);
+      save();
+
+      const KEYS = ["1", "2", "3"];
+
+      function answeredCount() { return QUESTIONS.filter((q) => state.answers[q.id] !== undefined).length; }
+
+      function render() {
+        const i = state.current;
+        const q = QUESTIONS[i];
+        const field = fieldById(q.field);
+        const isOx = q.type === "ox";
+        const flagged = state.flagged.includes(q.id);
+
+        $("#question").innerHTML = `
+          <div class="q-head">
+            <span class="q-no">問${i + 1}</span>
+            <span class="badge">${escapeHtml(field.name)}</span>
+            <span class="small muted">${isOx ? "○×式：正しければ○、誤っていれば×をえらんでください" : "三肢択一式：最も適切なものを1つえらんでください"}</span>
+          </div>
+          <p class="q-text">${escapeHtml(q.text)}</p>
+          <fieldset class="choices ${isOx ? "is-ox" : ""}">
+            <legend class="hidden">選択肢</legend>
+            ${q.choices.map((c, ci) => {
+              const checked = state.answers[q.id] === ci ? "checked" : "";
+              const id = `c${q.id}_${ci}`;
+              if (isOx) {
+                const mark = ci === 0 ? "○" : "×";
+                const label = ci === 0 ? "正しい" : "誤り";
+                return `<div class="choice"><input type="radio" name="ans" id="${id}" value="${ci}" ${checked}><label for="${id}"><span class="c-mark">${mark}</span>${label}</label></div>`;
+              }
+              return `<div class="choice"><input type="radio" name="ans" id="${id}" value="${ci}" ${checked}><label for="${id}"><span class="c-key">${KEYS[ci]}</span><span>${escapeHtml(c)}</span></label></div>`;
+            }).join("")}
+          </fieldset>
+          <button type="button" class="flag-btn" id="flag" aria-pressed="${flagged}">${flagged ? "★ あとで見直す（設定中）" : "☆ あとで見直す"}</button>
+        `;
+
+        $all('input[name="ans"]').forEach((el) => el.addEventListener("change", () => {
+          state.answers[q.id] = Number(el.value);
+          save();
+          updateProgress();
+        }));
+        $("#flag").addEventListener("click", () => {
+          if (state.flagged.includes(q.id)) state.flagged = state.flagged.filter((x) => x !== q.id);
+          else state.flagged.push(q.id);
+          save();
+          render();
+        });
+
+        $("#prev").disabled = i === 0;
+        const last = i === total - 1;
+        $("#next").classList.toggle("hidden", last);
+        $("#finish").classList.toggle("hidden", !last);
+        updateProgress();
+      }
+
+      function updateProgress() {
+        const n = answeredCount();
+        $("#progress-text").textContent = `問${state.current + 1} / ${total}`;
+        $("#answered-text").textContent = `回答済み ${n}問`;
+        $("#progress-bar").style.width = `${(n / total) * 100}%`;
+      }
+
+      function go(i) {
+        state.current = Math.max(0, Math.min(total - 1, i));
+        save();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      $("#prev").addEventListener("click", () => go(state.current - 1));
+      $("#next").addEventListener("click", () => go(state.current + 1));
+
+      // オーバーレイ
+      function open(id) { $(id).classList.add("is-open"); }
+      function closeAll() { $all(".overlay").forEach((o) => o.classList.remove("is-open")); }
+      $all("[data-close]").forEach((b) => b.addEventListener("click", closeAll));
+      $all(".overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) closeAll(); }));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+      function renderList() {
+        $("#qnav").innerHTML = QUESTIONS.map((q, i) => {
+          const cls = ["qnav-item"];
+          if (state.answers[q.id] !== undefined) cls.push("is-answered");
+          if (state.flagged.includes(q.id)) cls.push("is-flagged");
+          if (i === state.current) cls.push("is-current");
+          return `<button type="button" class="${cls.join(" ")}" data-i="${i}" aria-label="問${i + 1}">${i + 1}</button>`;
+        }).join("");
+      }
+      $("#qnav").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-i]");
+        if (!b) return;
+        closeAll();
+        go(Number(b.dataset.i));
+      });
+      $("#open-list").addEventListener("click", () => { renderList(); open("#list-overlay"); });
+
+      function openConfirm() {
+        closeAll();
+        const unanswered = QUESTIONS.map((q, i) => (state.answers[q.id] === undefined ? i + 1 : null)).filter(Boolean);
+        const flagged = QUESTIONS.map((q, i) => (state.flagged.includes(q.id) ? i + 1 : null)).filter(Boolean);
+        let html = "";
+        if (unanswered.length) html += `<div class="alert alert-warn">未回答の問題が <strong>${unanswered.length}問</strong> あります（問${unanswered.join("、問")}）。未回答は不正解として採点されます。</div>`;
+        if (flagged.length) html += `<div class="alert alert-info">「あとで見直す」を付けた問題があります（問${flagged.join("、問")}）。</div>`;
+        if (!html) html = `<div class="alert alert-info">すべての問題に回答済みです。</div>`;
+        $("#confirm-body").innerHTML = html;
+        open("#confirm-overlay");
+      }
+      $("#finish").addEventListener("click", openConfirm);
+      $("#list-finish").addEventListener("click", openConfirm);
+
+      function submit() {
+        state.finishedAt = Date.now();
+        save();
+        location.href = "result.html";
+      }
+      $("#confirm-submit").addEventListener("click", submit);
+
+      $("#quit").addEventListener("click", (e) => {
+        if (!confirm("受験をやめますか？ここまでの解答は保存されません。")) { e.preventDefault(); return; }
+        Store.remove(STORE_KEY);
+      });
+
+      // タイマー
+      const limit = EXAM.timeLimitMin * 60 * 1000;
+      function tick() {
+        const left = limit - (Date.now() - state.startedAt);
+        if (left <= 0) {
+          $("#timer-text").textContent = "0:00";
+          alert("制限時間になりました。解答を送信します。");
+          submit();
+          return;
+        }
+        const s = Math.ceil(left / 1000);
+        $("#timer-text").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        $("#timer").classList.toggle("is-warning", s <= 180);
+        setTimeout(tick, 500);
+      }
+
+      render();
+      tick();
+    })();
+  </script>
+</body>
+</html>

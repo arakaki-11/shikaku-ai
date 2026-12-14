@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>資格AI模試 弱点診断｜本番さながらの模試で、合格までの距離と弱点がわかる</title>
+  <meta name="description" content="資格試験の模試を受けるだけで、正答率・合格ラインまでの点数・分野別の到達度がわかります。AIが弱点の解説と勉強方法をアドバイス。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="mock-banner">これはデザイン確認用のモックです。資格ページ以降は「FP3級」のみ作成しています。</div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html" aria-label="資格AI模試 弱点診断 トップへ">
+        <span class="logo-mark">AI</span>
+        <span class="logo-text">資格AI模試<small>弱点診断</small></span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">メニュー</button>
+      <nav class="site-nav" id="site-nav" aria-label="メインメニュー">
+        <ul>
+          <li><a href="#qualifications">資格をさがす</a></li>
+          <li><a href="#how">使い方</a></li>
+          <li><a href="#price">料金</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ヒーロー -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <h1><span class="nw">模試を受けるだけで、</span><br><span class="nw"><em>合格までの距離</em>と</span><span class="nw"><em>弱点</em>がわかる。</span></h1>
+          <p class="hero-lead">本番さながらのミニ模試を受けると、すぐに正答率と「合格ラインまであと何点か」を表示。AIが弱点だけを解説し、次にやるべき勉強を提案します。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#qualifications">資格をえらぶ</a>
+            <a class="btn btn-outline btn-lg" href="#how">使い方を見る</a>
+          </div>
+          <ul class="hero-points">
+            <li>会員登録なしで受験できる</li>
+            <li>採点結果は無料</li>
+            <li>スマホでも受けられる</li>
+          </ul>
+        </div>
+        <div class="card hero-visual" aria-hidden="true">
+          <div class="mini-title">FP3級 ミニ模試の結果（例）</div>
+          <div class="mini-score">33<span>点 / 60点（本番換算）</span></div>
+          <div class="alert alert-info mb-0">合格ラインまで <strong>あと3点</strong></div>
+          <ul class="grade-list mt-2">
+            <li class="grade-row"><span class="grade-name">金融資産運用</span><span class="grade-bar"><span class="gb-A" style="width:100%"></span></span><span class="grade g-A">A</span></li>
+            <li class="grade-row"><span class="grade-name">タックスプランニング</span><span class="grade-bar"><span class="gb-E" style="width:4%"></span></span><span class="grade g-E">E</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 資格一覧 -->
+    <section class="section" id="qualifications">
+      <div class="container">
+        <h2 class="section-title">資格をえらぶ</h2>
+        <p class="section-lead">受けたい資格をえらぶと、すぐにミニ模試を始められます。</p>
+
+        <div class="filter-bar">
+          <div class="tabs" role="group" aria-label="ジャンルで絞り込む" id="genre-tabs"></div>
+          <label class="search">
+            <span class="hidden">資格名で検索</span>
+            <input type="search" id="q-search" placeholder="資格名で検索（例：FP）" autocomplete="off">
+          </label>
+        </div>
+
+        <div id="q-list"></div>
+      </div>
+    </section>
+
+    <!-- 使い方 -->
+    <section class="section section-sub" id="how">
+      <div class="container">
+        <h2 class="section-title">使い方は3ステップ</h2>
+        <p class="section-lead">迷わず、すぐに実力をチェックできます。</p>
+        <ol class="steps">
+          <li class="card">
+            <span class="step-num">1</span>
+            <h3>資格をえらぶ</h3>
+            <p>受けたい資格をえらんで、ミニ模試を始めます。会員登録は不要です。</p>
+          </li>
+          <li class="card">
+            <span class="step-num">2</span>
+            <h3>本番さながらに解く</h3>
+            <p>制限時間つきで、本番と同じ形式の問題に答えます。途中で見直しもできます。</p>
+          </li>
+          <li class="card">
+            <span class="step-num">3</span>
+            <h3>結果と弱点を知る</h3>
+            <p>正答率と合格ラインまでの点数、分野別の到達度がすぐにわかります。</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 料金 -->
+    <section class="section" id="price">
+      <div class="container">
+        <h2 class="section-title">無料でわかること・有料でわかること</h2>
+        <p class="section-lead">まずは無料で実力をチェック。弱点を効率よく克服したい人は「AI弱点診断」へ。</p>
+        <div class="plans">
+          <div class="card plan">
+            <h3><span class="badge badge-free">無料</span>採点結果</h3>
+            <div class="plan-price">0<span>円</span></div>
+            <ul>
+              <li>正答率</li>
+              <li>合格ラインまであと何点か（本番換算）</li>
+              <li>分野別の到達度（A〜E判定）</li>
+            </ul>
+          </div>
+          <div class="card plan plan-paid">
+            <h3><span class="badge badge-paid">有料</span>AI弱点診断</h3>
+            <div class="plan-price">1,980<span>円（税込）／資格ごとの買い切り</span></div>
+            <ul>
+              <li>どの問題を正解し、どれを間違えたか</li>
+              <li>あなたが選んだ選択肢に合わせた解説</li>
+              <li>AIによる「間違いの傾向」の分析</li>
+              <li>弱点分野の類題と、試験日までの勉強の優先順位</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note center mt-2">※ 料金はモック用の仮の金額です。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <ul>
+        <li><a href="#">運営会社</a></li>
+        <li><a href="#">利用規約</a></li>
+        <li><a href="#">プライバシーポリシー</a></li>
+        <li><a href="#">特定商取引法に基づく表記</a></li>
+        <li><a href="#">お問い合わせ</a></li>
+      </ul>
+      <div>© 資格AI模試 弱点診断</div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      // モックでは、すべての資格のリンク先を FP3級 にする
+      const LINK = "fp3.html";
+      let currentGenre = "all";
+      let keyword = "";
+
+      const tabs = $("#genre-tabs");
+      const allTabs = [{ id: "all", name: "すべて" }, ...GENRES];
+      tabs.innerHTML = allTabs.map((g) =>
+        `<button type="button" class="tab" data-genre="${g.id}" aria-pressed="${g.id === "all"}">${escapeHtml(g.name)}</button>`
+      ).join("");
+      tabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab");
+        if (!btn) return;
+        currentGenre = btn.dataset.genre;
+        $all(".tab", tabs).forEach((t) => t.setAttribute("aria-pressed", String(t === btn)));
+        render();
+      });
+      $("#q-search").addEventListener("input", (e) => { keyword = e.target.value.trim().toLowerCase(); render(); });
+
+      function card(q) {
+        return `
+          <a class="q-card" href="${LINK}">
+            <span><span class="badge">${escapeHtml(q.level)}</span></span>
+            <h3>${escapeHtml(q.name)}</h3>
+            <p>${escapeHtml(q.desc)}</p>
+            <div class="q-meta"><span>ミニ模試 12問・20分</span><span class="q-go">受験する →</span></div>
+          </a>`;
+      }
+
+      function render() {
+        const list = $("#q-list");
+        const genres = currentGenre === "all" ? GENRES : GENRES.filter((g) => g.id === currentGenre);
+        const html = genres.map((g) => {
+          const items = QUALIFICATIONS.filter((q) => q.genre === g.id && (!keyword || q.name.toLowerCase().includes(keyword)));
+          if (!items.length) return "";
+          return `<div class="genre-block"><h3 class="genre-title">${escapeHtml(g.name)}</h3><div class="q-grid">${items.map(card).join("")}</div></div>`;
+        }).join("");
+        list.innerHTML = html || `<p class="empty">「${escapeHtml(keyword)}」に一致する資格が見つかりませんでした。</p>`;
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

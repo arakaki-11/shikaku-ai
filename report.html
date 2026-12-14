@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI弱点診断：FP3級｜資格AI模試 弱点診断</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="mock-banner">これはデザイン確認用のモックです。AIの文章は、仕組みを見せるための仮の文章です。</div>
+
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html" aria-label="資格AI模試 弱点診断 トップへ">
+        <span class="logo-mark">AI</span>
+        <span class="logo-text">資格AI模試<small>弱点診断</small></span>
+      </a>
+      <button class="menu-toggle" aria-expanded="false" aria-controls="site-nav">メニュー</button>
+      <nav class="site-nav" id="site-nav" aria-label="メインメニュー">
+        <ul>
+          <li><a href="index.html#qualifications">資格をさがす</a></li>
+          <li><a href="index.html#how">使い方</a></li>
+          <li><a href="index.html#price">料金</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container container-narrow" style="padding-bottom:56px">
+    <nav class="breadcrumb" aria-label="パンくずリスト">
+      <ol>
+        <li><a href="index.html">トップ</a></li>
+        <li><a href="fp3.html">FP3級</a></li>
+        <li><a href="result.html">結果</a></li>
+        <li aria-current="page">AI弱点診断</li>
+      </ol>
+    </nav>
+
+    <div id="loading" class="loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <p style="font-weight:700">AIがあなたの解答を分析しています…</p>
+      <p class="small muted">間違いの傾向と、次にやるべきことをまとめています。</p>
+    </div>
+
+    <div id="report" class="hidden">
+      <div class="page-head">
+        <span class="ai-tag">AI弱点診断</span>
+        <h1 class="mt-1" style="font-size:26px">FP3級 あなたの弱点レポート</h1>
+        <p class="muted mb-0" id="summary-line"></p>
+      </div>
+
+      <nav class="report-nav" aria-label="レポートの目次">
+        <a href="#sec-answers">1. 正誤一覧</a>
+        <a href="#sec-explain">2. 間違えた問題の解説</a>
+        <a href="#sec-tendency">3. 間違いの傾向</a>
+        <a href="#sec-next">4. 次にやること</a>
+      </nav>
+
+      <section class="report-section card" id="sec-answers">
+        <h2><span class="num">1</span>正誤一覧</h2>
+        <p class="small muted">×の問題をえらぶと、その問題の解説に移動します。</p>
+        <div class="answer-grid" id="answer-grid"></div>
+      </section>
+
+      <section class="report-section" id="sec-explain">
+        <h2><span class="num">2</span>間違えた問題の解説</h2>
+        <p class="small muted">あなたが選んだ選択肢に合わせて、なぜ間違えたのかを解説します。</p>
+        <div id="explains"></div>
+      </section>
+
+      <section class="report-section card" id="sec-tendency">
+        <h2><span class="num">3</span>間違いの傾向 <span class="ai-tag">AI分析</span></h2>
+        <div class="tendency-top">
+          <div class="ai-face" aria-hidden="true">AI</div>
+          <p id="tendency-text"></p>
+        </div>
+        <h3 style="font-size:16px">ミスの種類別の数</h3>
+        <ul class="miss-bars" id="miss-bars"></ul>
+        <div id="advices"></div>
+      </section>
+
+      <section class="report-section card" id="sec-next">
+        <h2><span class="num">4</span>次にやること <span class="ai-tag">AI提案</span></h2>
+        <h3 style="font-size:16px">勉強の優先順位</h3>
+        <ol class="priority-list" id="priority"></ol>
+
+        <h3 class="mt-3" style="font-size:16px">試験日までの勉強計画</h3>
+        <div class="plan-form">
+          <div class="form-row">
+            <label for="exam-date">試験日</label>
+            <input type="date" id="exam-date">
+          </div>
+          <div class="form-row">
+            <label for="hours">1日の勉強時間</label>
+            <input type="number" id="hours" min="0.5" max="12" step="0.5" value="1">
+          </div>
+        </div>
+        <div id="schedule"></div>
+      </section>
+
+      <div class="center">
+        <a class="btn btn-outline" href="exam.html" id="retry">もう一度受験する</a>
+        <a class="btn btn-ghost" href="result.html">結果に戻る</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <ul>
+        <li><a href="#">運営会社</a></li>
+        <li><a href="#">利用規約</a></li>
+        <li><a href="#">プライバシーポリシー</a></li>
+        <li><a href="#">特定商取引法に基づく表記</a></li>
+        <li><a href="#">お問い合わせ</a></li>
+      </ul>
+      <div>© 資格AI模試 弱点診断</div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      // 未購入なら購入画面へ
+      if (!Store.get(PAID_KEY)) { location.replace("purchase.html"); return; }
+      let attempt = Store.get(STORE_KEY);
+      if (!attempt || !attempt.finishedAt) { attempt = makeSampleAttempt(); Store.set(STORE_KEY, attempt); }
+      const r = scoreAttempt(attempt);
+      const wrong = r.details.filter((d) => !d.isCorrect);
+
+      $("#retry").addEventListener("click", () => Store.remove(STORE_KEY));
+
+      // 「AIが分析中」の演出（モック）
+      setTimeout(() => {
+        $("#loading").classList.add("hidden");
+        $("#report").classList.remove("hidden");
+      }, 1400);
+
+      $("#summary-line").textContent = `正答率 ${Math.round(r.rate * 100)}%（${r.total}問中 ${r.correct}問 正解）・本番換算 ${r.score}点 ／ 合格ライン 36点`;
+
+      // 1. 正誤一覧
+      $("#answer-grid").innerHTML = r.details.map((d, i) => d.isCorrect
+        ? `<div class="answer-cell ok"><strong>○</strong>問${i + 1}</div>`
+        : `<a class="answer-cell ng" href="#ex-${d.q.id}"><strong>×</strong>問${i + 1}</a>`
+      ).join("");
+
+      // 2. 解説
+      function choiceText(q, ci) {
+        if (q.type === "ox") return ci === 0 ? "○（正しい）" : "×（誤り）";
+        return `${ci + 1}. ${q.choices[ci]}`;
+      }
+      if (!wrong.length) {
+        $("#explains").innerHTML = `<div class="card center"><p class="mb-0">全問正解です！間違えた問題はありません。</p></div>`;
+      } else {
+        $("#explains").innerHTML = wrong.map((d, idx) => {
+          const q = d.q;
+          const no = QUESTIONS.indexOf(q) + 1;
+          const field = fieldById(q.field);
+          const mine = d.unanswered ? "未回答" : choiceText(q, d.chosen);
+          const why = d.unanswered
+            ? "この問題は未回答でした。下のポイントを確認し、類題で確実に得点できるようにしましょう。"
+            : q.byChoice[d.chosen];
+          return `
+            <details class="explain" id="ex-${q.id}" ${idx === 0 ? "open" : ""}>
+              <summary>
+                <span class="ex-no">問${no}</span>
+                <span class="ex-title">${escapeHtml(q.text.length > 44 ? q.text.slice(0, 44) + "…" : q.text)}<small>${escapeHtml(field.name)}・${MISS_TYPES[q.miss].name}</small></span>
+              </summary>
+              <div class="explain-body">
+                <p class="q-text">${escapeHtml(q.text)}</p>
+                <div class="ans-compare">
+                  <div class="mine"><b>あなたの解答</b>${escapeHtml(mine)}</div>
+                  <div class="right"><b>正解</b>${escapeHtml(choiceText(q, q.answer))}</div>
+                </div>
+                <div class="why-box">
+                  <h4>なぜ間違えた？（あなたの解答に合わせた解説）</h4>
+                  <p>${escapeHtml(why)}</p>
+                </div>
+                <div class="point-box"><strong>ポイント：</strong>${escapeHtml(q.point)}</div>
+                <p class="source-note">出典：モック用オリジナル問題（本番では「出典：○年度○月 FP3級 学科 問○（一部改変）」のように表示）</p>
+              </div>
+            </details>`;
+        }).join("");
+      }
+
+      // 3. 傾向
+      const missCount = {};
+      Object.keys(MISS_TYPES).forEach((k) => (missCount[k] = 0));
+      wrong.forEach((d) => missCount[d.q.miss]++);
+      const sortedMiss = Object.keys(missCount).sort((a, b) => missCount[b] - missCount[a]);
+      const maxMiss = Math.max(1, ...Object.values(missCount));
+      $("#miss-bars").innerHTML = sortedMiss.map((k) => `
+        <li><span>${MISS_TYPES[k].name}</span><span class="bar"><span style="width:${(missCount[k] / maxMiss) * 100}%"></span></span><span>${missCount[k]}問</span></li>`).join("");
+
+      const weakFields = [...r.byField].filter((f) => f.rate < 1).sort((a, b) => a.rate - b.rate);
+      if (!wrong.length) {
+        $("#tendency-text").textContent = "今回の模試では間違いがありませんでした。本番に向けて、時間配分を意識しながら別の模試にも挑戦してみましょう。";
+      } else {
+        const top = sortedMiss[0];
+        const second = sortedMiss[1] && missCount[sortedMiss[1]] > 0 ? sortedMiss[1] : null;
+        const worst = weakFields.filter((f) => f.grade === "E" || f.grade === "D").map((f) => `「${f.name}」`);
+        let text = `間違えた${wrong.length}問のうち、${missCount[top]}問が「${MISS_TYPES[top].name}」によるミスです。`;
+        if (top === "number") text += "制度の考え方は理解できていますが、金額や率などの数値があいまいなまま覚えている可能性があります。計算問題ではなく、数値の記憶で点を落としています。";
+        if (top === "term") text += "似た名前の用語や制度を取り違えている傾向があります。知識が足りないというより、用語の区別があいまいなことが原因です。";
+        if (top === "system") text += "結論は覚えていても、制度の仕組みや理由の理解が浅い可能性があります。";
+        if (top === "calc") text += "公式は知っていても、計算の途中で条件を取り違えている可能性があります。";
+        if (second) text += `次いで「${MISS_TYPES[second].name}」のミスも見られます。`;
+        if (worst.length) text += `分野別では${worst.join("・")}が弱点です。ここを優先して復習すると、効率よく点数を伸ばせます。`;
+        $("#tendency-text").textContent = text;
+
+        $("#advices").innerHTML = sortedMiss.filter((k) => missCount[k] > 0).slice(0, 2).map((k) => `
+          <div class="advice"><h4>「${MISS_TYPES[k].name}」への対策</h4><p class="mb-0 small">${escapeHtml(MISS_TYPES[k].advice)}</p></div>`).join("");
+      }
+
+      // 4. 次にやること
+      if (!weakFields.length) {
+        $("#priority").innerHTML = `<li><span class="pr-no">1</span><div><h4>本番形式の模試で仕上げる</h4><p>全分野で十分な実力があります。時間配分の練習をしましょう。</p></div></li>`;
+      } else {
+        $("#priority").innerHTML = weakFields.map((f, i) => {
+          const misses = wrong.filter((d) => d.q.field === f.id);
+          const kinds = [...new Set(misses.map((d) => MISS_TYPES[d.q.miss].name))];
+          return `
+            <li>
+              <span class="pr-no">${i + 1}</span>
+              <div>
+                <h4>${escapeHtml(f.name)} <span class="grade g-${f.grade}" style="display:inline-grid;width:28px;height:28px;font-size:15px;border-radius:7px;vertical-align:middle;margin-left:4px">${f.grade}</span></h4>
+                <p>今回 ${f.total}問中 ${f.correct}問正解。主な原因は「${kinds.join("」「")}」です。</p>
+                <div class="similar">
+                  <button type="button" class="btn btn-outline" data-similar="${escapeHtml(f.name)}">類題を5問解く</button>
+                  <button type="button" class="btn btn-ghost" data-similar="${escapeHtml(f.name)}">要点を確認する</button>
+                </div>
+              </div>
+            </li>`;
+        }).join("");
+      }
+      $("#priority").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-similar]");
+        if (b) alert(`（モック）「${b.dataset.similar}」の類題・要点ページに移動します。`);
+      });
+
+      // 勉強計画
+      const dateInput = $("#exam-date");
+      const d = new Date(); d.setDate(d.getDate() + 56);
+      dateInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      function fmt(dt) { return `${dt.getMonth() + 1}/${dt.getDate()}`; }
+      function renderSchedule() {
+        const exam = new Date(dateInput.value + "T00:00:00");
+        const hours = Number($("#hours").value) || 1;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const days = Math.round((exam - today) / 86400000);
+        if (!dateInput.value || isNaN(days) || days < 1) {
+          $("#schedule").innerHTML = `<div class="alert alert-warn">試験日には、明日以降の日付を入れてください。</div>`;
+          return;
+        }
+        const weakNames = weakFields.slice(0, 2).map((f) => `「${f.short}」`).join("と") || "全分野";
+        const p1 = Math.max(1, Math.round(days * 0.5));
+        const p2 = Math.max(1, Math.round(days * 0.3));
+        const add = (base, n) => { const x = new Date(base); x.setDate(x.getDate() + n); return x; };
+        const s1 = today, e1 = add(today, p1 - 1);
+        const s2 = add(e1, 1), e2 = add(s2, p2 - 1);
+        const s3 = add(e2, 1), e3 = add(exam, -1);
+        const rows = [
+          [`${fmt(s1)}〜${fmt(e1)}`, "弱点の集中克服", `${weakNames}の要点を確認し、類題を毎日解く。間違えた問題は翌日にもう一度。`],
+          [`${fmt(s2)}〜${fmt(e2)}`, "全分野の復習", "6分野をまんべんなく復習。数値・用語は一覧にまとめて毎日見直す。"],
+          [`${fmt(s3)}〜${fmt(e3)}`, "模試で仕上げ", "本番と同じ時間で模試を解き、時間配分を確認。弱点診断で最終チェック。"],
+        ];
+        if (days < 7) rows.splice(1, 1);
+        $("#schedule").innerHTML = `
+          <p class="small">試験日まで <strong>あと${days}日</strong>（合計 約${Math.round(days * hours)}時間）。次の順番で進めるのがおすすめです。</p>
+          <div style="overflow-x:auto"><table class="schedule">
+            <thead><tr><th>期間</th><th>テーマ</th><th>やること</th></tr></thead>
+            <tbody>${rows.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody>
+          </table></div>`;
+      }
+      dateInput.addEventListener("change", renderSchedule);
+      $("#hours").addEventListener("input", renderSchedule);
+      renderSchedule();
+    })();
+  </script>
+</body>
+</html>
