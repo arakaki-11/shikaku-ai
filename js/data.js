@@ -25,7 +25,7 @@ const QUALIFICATIONS = [
   { id: "fp2", genre: "money", name: "FP2級", level: "中級", desc: "暮らしとお金の実践的な知識を証明できる、FP3級の次のステップ。" },
 ];
 
-// FP3級 ミニ模試の設定
+// FP3級 模試の設定（モックのため、問題数と制限時間は本番より少ない）
 const EXAM = {
   id: "fp3",
   name: "FP3級",
